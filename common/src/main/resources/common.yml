@@ -1,0 +1,29 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  datasource:
+    username: ${DB_USER:learning}
+    password: ${DB_PASSWORD:learning}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+learning:
+  auth:
+    issuer: ${ISSUER_URI:http://localhost:8182/realms/learning}
+    jwk-set-uri: ${JWK_SET_URI:http://localhost:8182/realms/learning/protocol/openid-connect/certs}
+    audience: learning-api

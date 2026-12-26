@@ -1,0 +1,102 @@
+# Local demo: every password and secret here is for your own machine only.
+x-service: &service
+  depends_on:
+    postgres: { condition: service_healthy }
+    keycloak: { condition: service_healthy }
+
+x-env: &env
+  ISSUER_URI: http://localhost:8182/realms/learning
+  JWK_SET_URI: http://keycloak:8080/realms/learning/protocol/openid-connect/certs
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: learning
+      POSTGRES_PASSWORD: learning
+    volumes:
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the temporary server used while initialising listens on a socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "learning"]
+      interval: 5s
+      retries: 30
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      # The address the browser uses. It is what tokens carry as their issuer.
+      KC_HOSTNAME: http://localhost:8182
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    volumes:
+      - ./keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+    ports:
+      - "127.0.0.1:8182:8080"
+    healthcheck:
+      # The image has no curl or wget, so ask the health endpoint over a bash socket.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 5s
+      retries: 60
+
+  catalog:
+    <<: *service
+    build: { context: ., args: { MODULE: catalog-service } }
+    environment:
+      <<: *env
+      DB_URL: jdbc:postgresql://postgres:5432/catalog
+
+  payment:
+    <<: *service
+    build: { context: ., args: { MODULE: payment-service } }
+    environment:
+      <<: *env
+      DB_URL: jdbc:postgresql://postgres:5432/payments
+
+  enrolment:
+    <<: *service
+    build: { context: ., args: { MODULE: enrolment-service } }
+    environment:
+      <<: *env
+      DB_URL: jdbc:postgresql://postgres:5432/enrolments
+      CATALOG_URL: http://catalog:8080
+      PAYMENT_URL: http://payment:8080
+      TOKEN_URI: http://keycloak:8080/realms/learning/protocol/openid-connect/token
+
+  gateway:
+    build: { context: ., args: { MODULE: gateway } }
+    environment:
+      CATALOG_URL: http://catalog:8080
+      ENROLMENT_URL: http://enrolment:8080
+      PAYMENT_URL: http://payment:8080
+
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:4800:8080"
+    depends_on:
+      gateway: { condition: service_healthy }
+      catalog: { condition: service_healthy }
+      enrolment: { condition: service_healthy }
+      payment: { condition: service_healthy }
+
+  # Adds the sample courses once, then stops.
+  seed:
+    image: node:24-alpine
+    command: ["node", "/demo/seed.mjs"]
+    volumes: ["./demo:/demo:ro"]
+    depends_on:
+      catalog: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+
+volumes:
+  data:

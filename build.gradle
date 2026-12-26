@@ -1,0 +1,26 @@
+plugins {
+    id 'org.springframework.boot' version '4.2.1' apply false
+    id 'io.spring.dependency-management' version '1.1.7' apply false
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'io.spring.dependency-management'
+
+    group = 'io.github.mohsenbernaoui'
+    version = '1.0.0'
+
+    repositories { mavenCentral() }
+    tasks.withType(JavaCompile).configureEach { options.release = 17 }
+
+    dependencyManagement {
+        imports {
+            mavenBom org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES
+            mavenBom 'org.springframework.cloud:spring-cloud-dependencies:2026.0.1'
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach { options.compilerArgs << '-parameters' }
+    tasks.withType(Test).configureEach { useJUnitPlatform() }
+    dependencies { testRuntimeOnly 'org.junit.platform:junit-platform-launcher' }
+}

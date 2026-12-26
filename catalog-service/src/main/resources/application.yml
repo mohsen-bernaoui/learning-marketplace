@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: catalog-service
+  config:
+    import: classpath:common.yml
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5435/catalog}
+
+learning:
+  auth:
+    # Browsing needs no account.
+    public-get: ["/courses", "/courses/{id:[0-9]+}"]

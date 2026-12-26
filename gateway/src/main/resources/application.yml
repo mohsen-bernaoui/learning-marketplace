@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # Only these paths are public. The services' /internal endpoints have no route here.
+          routes:
+            - id: courses
+              uri: ${CATALOG_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/courses,/api/courses/**
+              filters:
+                - StripPrefix=1
+            - id: enrolments
+              uri: ${ENROLMENT_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/enrolments,/api/enrolments/**
+              filters:
+                - StripPrefix=1
+            - id: payments
+              uri: ${PAYMENT_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/payments,/api/payments/**
+              filters:
+                - StripPrefix=1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: payment-service
+  config:
+    import: classpath:common.yml
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5435/payments}
+
+learning:
+  auth:
+    public-get: []

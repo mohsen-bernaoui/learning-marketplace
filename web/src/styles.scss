@@ -1,0 +1,64 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light dark;
+  @include mat.theme((
+    color: (primary: mat.$cyan-palette, theme-type: color-scheme),
+    typography: (plain-family: "'Instrument Sans Variable', system-ui, sans-serif",
+      brand-family: "'Bricolage Grotesque Variable', system-ui, sans-serif"),
+    density: 0,
+  ));
+  // Deep teal on cool paper.
+  --mat-sys-primary: light-dark(#0f5e57, #7fd6c9);
+  --mat-sys-on-primary: light-dark(#ffffff, #00201c);
+  --mat-sys-surface: light-dark(#f6f8f7, #0f1413);
+  --mat-sys-background: var(--mat-sys-surface);
+  --panel: light-dark(#ffffff, #171e1c);
+  --line: light-dark(#d9e0de, #2b3533);
+  --bad: light-dark(#a8201a, #ffb4ab);
+}
+
+@include mat.strong-focus-indicators((border-color: var(--mat-sys-primary), border-width: 3px));
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--mat-sys-surface); color: var(--mat-sys-on-surface); font: var(--mat-sys-body-large); }
+h1, h2, h3 { font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif; line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 2rem; letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--mat-sys-primary); }
+.lead, .meta { color: var(--mat-sys-on-surface-variant); }
+.meta { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.9rem; margin-top: auto; }
+
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 2; background: var(--panel); padding: 0.5rem; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding: 0.75rem clamp(1rem, 5vw, 3rem); border-bottom: 1px solid var(--line); background: var(--panel); }
+.brand { font: 700 1.3rem 'Bricolage Grotesque Variable', system-ui, sans-serif; text-decoration: none; }
+nav { display: flex; gap: 1rem; margin-right: auto; }
+nav a { text-decoration: none; color: var(--mat-sys-on-surface-variant); padding-block: 0.4rem; border-bottom: 2px solid transparent; }
+nav a.on { color: var(--mat-sys-on-surface); border-bottom-color: var(--mat-sys-primary); }
+.who { font-size: 0.9rem; }
+main { max-width: 68rem; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 2rem) 4rem; display: flex; flex-direction: column; gap: 1.25rem; }
+main > router-outlet + * { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.demo, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.search { max-width: 26rem; }
+.grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); }
+.stack { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.75rem; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.card h2 a { text-decoration: none; }
+.card form, form.card { display: flex; flex-direction: column; gap: 0.5rem; }
+.split { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); align-items: start; }
+.split section { display: flex; flex-direction: column; gap: 0.75rem; }
+.price { font: 700 2rem 'Bricolage Grotesque Variable', system-ui, sans-serif; }
+.outline { margin: 0; padding-left: 1.25rem; line-height: 2; }
+fieldset { border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; }
+mat-radio-group { display: flex; flex-direction: column; }
+.content { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 65ch; }
+article.card button { align-self: flex-start; }
+.done { color: var(--mat-sys-primary); font-weight: 600; }
+.receipts { border-collapse: collapse; }
+.receipts th, .receipts td { text-align: left; padding: 0.5rem 1.5rem 0.5rem 0; border-bottom: 1px solid var(--line); }
+.notice { border: 1px solid var(--line); border-radius: 10px; padding: 0.75rem 1rem; }
+.notice.bad { border-color: var(--bad); color: var(--bad); }

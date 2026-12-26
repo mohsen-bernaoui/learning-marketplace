@@ -1,0 +1,2 @@
+rootProject.name = 'learning-marketplace'
+include 'common', 'gateway', 'catalog-service', 'enrolment-service', 'payment-service'

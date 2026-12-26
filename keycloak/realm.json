@@ -1,0 +1,139 @@
+{
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "realm": "learning",
+  "displayName": "Lectern",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "INSTRUCTOR"
+      },
+      {
+        "name": "service"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "learning-web",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "learning-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "learning-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ],
+      "redirectUris": [
+        "http://localhost:4800/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4800"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4800/*"
+      }
+    },
+    {
+      "clientId": "enrolment-service",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocolMappers": [
+        {
+          "name": "learning-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "learning-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ],
+      "serviceAccountsEnabled": true,
+      "secret": "local-demo-enrolment-service"
+    },
+    {
+      "clientId": "demo-seed",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "learning-api audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "learning-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "username": "tarek",
+      "enabled": true,
+      "firstName": "Tarek",
+      "lastName": "Instructor",
+      "email": "tarek@example.com",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo-pass-2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "INSTRUCTOR"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "username": "sara",
+      "enabled": true,
+      "firstName": "Sara",
+      "lastName": "Student",
+      "email": "sara@example.com",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Demo-pass-2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": []
+    },
+    {
+      "username": "service-account-enrolment-service",
+      "enabled": true,
+      "serviceAccountClientId": "enrolment-service",
+      "realmRoles": [
+        "service"
+      ]
+    }
+  ]
+}

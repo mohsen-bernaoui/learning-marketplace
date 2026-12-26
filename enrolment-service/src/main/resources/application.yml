@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: enrolment-service
+  config:
+    import: classpath:common.yml
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5435/enrolments}
+  security:
+    oauth2:
+      client:
+        registration:
+          platform:
+            client-id: enrolment-service
+            client-secret: ${SERVICE_CLIENT_SECRET:local-demo-enrolment-service}
+            authorization-grant-type: client_credentials
+        provider:
+          platform:
+            token-uri: ${TOKEN_URI:http://localhost:8182/realms/learning/protocol/openid-connect/token}
+
+learning:
+  auth:
+    public-get: []
+  catalog-url: ${CATALOG_URL:http://localhost:8081}
+  payment-url: ${PAYMENT_URL:http://localhost:8083}
