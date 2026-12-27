@@ -3,10 +3,12 @@ package io.github.mohsenbernaoui.learning.enrolment;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 
+import io.github.mohsenbernaoui.learning.common.CurrentUser;
 import io.github.mohsenbernaoui.learning.common.Problem;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -27,9 +29,9 @@ class EnrolmentController {
     record Enrol(@Min(1) long courseId, String paymentToken) {
     }
 
-    record Summary(UUID id, long courseId, String title, int lessons, int completed) {
+    record Summary(UUID id, long courseId, String title, int lessons, int completed, String certificate) {
         static Summary of(Enrolment e) {
-            return new Summary(e.id, e.courseId, e.courseTitle, e.lessonCount, e.completed.size());
+            return new Summary(e.id, e.courseId, e.courseTitle, e.lessonCount, e.completed.size(), e.certificateCode);
         }
     }
 
@@ -99,6 +101,8 @@ class EnrolmentController {
         }
         enrolment.lessonCount = course.lessons().size();
         enrolment.completed.add(lessonId);
+        enrolment.awardIfFinished(course.lessons().stream().map(Platform.Lesson::id).collect(Collectors.toSet()),
+                CurrentUser.of(jwt).name(), Instant.now());
         return view(enrolments.save(enrolment), course);
     }
 

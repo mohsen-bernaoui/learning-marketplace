@@ -8,6 +8,11 @@ Instructors publish short courses; students enrol, pay and keep their place less
 | --- | --- |
 | ![Enrolment with a test card](docs/screenshots/enrol.png) | ![Lessons with progress](docs/screenshots/lessons.png) |
 
+Finishing every lesson earns a certificate with a public link, so an employer can check it without an account.
+The page shows the name, the course and the date, and nothing else about the student.
+
+![A certificate as anyone with the link sees it](docs/screenshots/certificate.png)
+
 ## Run it
 
 ```bash

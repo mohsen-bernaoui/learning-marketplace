@@ -11,4 +11,6 @@ interface EnrolmentRepository extends JpaRepository<Enrolment, UUID> {
     Optional<Enrolment> findByStudentIdAndCourseId(String studentId, long courseId);
 
     List<Enrolment> findByStudentIdAndActiveTrueOrderByCreatedAtDesc(String studentId);
+
+    Optional<Enrolment> findByCertificateCode(String certificateCode);
 }

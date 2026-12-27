@@ -31,6 +31,29 @@ test("a student is declined, pays, studies and sees one receipt paid", async ({ 
   await expect(page.getByRole("cell", { name: "Declined" })).toHaveCount(1);
 });
 
+test("finishing a course gives a certificate anyone can check", async ({ page, browser }) => {
+  await signIn(page, "Student");
+  await page.getByRole("link", { name: "Spring Security from the ground up" }).click();
+  // Already bought by the test above; open it from the course page or buy it when run alone.
+  const open = page.getByRole("link", { name: /Go to (the )?lessons|Continue/ });
+  const pay = page.getByRole("button", { name: "Pay and enrol" });
+  await expect(open.or(pay).first()).toBeVisible();
+  if (await pay.isVisible()) await pay.click();
+  else await open.click();
+  const remaining = page.getByRole("button", { name: "Mark as done" });
+  await expect(page.getByRole("status")).toContainText("lessons done");
+  for (let left = await remaining.count(); left > 0; left--) {
+    await remaining.first().click();
+    await expect(remaining).toHaveCount(left - 1);
+  }
+  const link = await page.getByRole("link", { name: "View your certificate" }).getAttribute("href");
+
+  const employer = await (await browser.newContext()).newPage();
+  await employer.goto(link!);
+  await expect(employer.getByRole("heading", { level: 2, name: "Spring Security from the ground up" })).toBeVisible();
+  await expect(employer.getByText("Certificate of completion")).toBeVisible();
+});
+
 test("an instructor publishes a course that anyone can then read about", async ({ page }) => {
   await signIn(page, "Instructor");
   await page.getByRole("link", { name: "Teach" }).click();

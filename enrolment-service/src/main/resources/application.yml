@@ -19,6 +19,6 @@ spring:
 
 learning:
   auth:
-    public-get: []
+    public-get: ["/certificates/*"]
   catalog-url: ${CATALOG_URL:http://localhost:8081}
   payment-url: ${PAYMENT_URL:http://localhost:8083}

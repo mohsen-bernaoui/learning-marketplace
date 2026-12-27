@@ -3,6 +3,7 @@ import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalE
 import { provideRouter, Routes, withComponentInputBinding } from '@angular/router';
 import { Auth, authInterceptor, signedInOnly } from './auth';
 import { Catalog } from './catalog';
+import { CertificatePage } from './certificate';
 import { Course } from './course';
 import { Learning, StudyPage } from './learning';
 import { Teach } from './teach';
@@ -13,6 +14,7 @@ const routes: Routes = [
   { path: 'learning', component: Learning, canActivate: [signedInOnly], title: 'My learning · Lectern' },
   { path: 'learning/:id', component: StudyPage, canActivate: [signedInOnly], title: 'Lessons · Lectern' },
   { path: 'teach', component: Teach, canActivate: [signedInOnly], title: 'Teach · Lectern' },
+  { path: 'certificates/:code', component: CertificatePage, title: 'Certificate · Lectern' },
   { path: '**', redirectTo: '' },
 ];
 

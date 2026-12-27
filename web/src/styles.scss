@@ -62,3 +62,9 @@ article.card button { align-self: flex-start; }
 .receipts th, .receipts td { text-align: left; padding: 0.5rem 1.5rem 0.5rem 0; border-bottom: 1px solid var(--line); }
 .notice { border: 1px solid var(--line); border-radius: 10px; padding: 0.75rem 1rem; }
 .notice.bad { border-color: var(--bad); color: var(--bad); }
+
+.certificate { align-items: center; text-align: center; padding: 3rem 1.5rem; border: 2px solid var(--mat-sys-primary); }
+.certificate h1 { font-size: 2.6rem; }
+.certificate .meta { justify-content: center; margin: 0; }
+.print { align-self: center; }
+@media print { header, .print, .skip { display: none; } }

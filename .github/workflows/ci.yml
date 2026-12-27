@@ -55,3 +55,29 @@ jobs:
         with:
           name: playwright-traces
           path: e2e/test-results
+
+  publish:
+    name: Publish images
+    runs-on: ubuntu-latest
+    needs: [services, web, e2e]
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      # A buildx builder pushes its own layers; the runner's local images can make the registry refuse a push.
+      - run: docker buildx create --use
+      - run: |
+          prefix=ghcr.io/${GITHUB_REPOSITORY,,}
+          image=$prefix-gateway
+          docker buildx build --push --build-arg MODULE=gateway --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY -t $image:latest -t $image:$GITHUB_SHA .
+          image=$prefix-catalog
+          docker buildx build --push --build-arg MODULE=catalog-service --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY -t $image:latest -t $image:$GITHUB_SHA .
+          image=$prefix-enrolment
+          docker buildx build --push --build-arg MODULE=enrolment-service --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY -t $image:latest -t $image:$GITHUB_SHA .
+          image=$prefix-payment
+          docker buildx build --push --build-arg MODULE=payment-service --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY -t $image:latest -t $image:$GITHUB_SHA .
+          image=$prefix-web
+          docker buildx build --push --label org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY -t $image:latest -t $image:$GITHUB_SHA web

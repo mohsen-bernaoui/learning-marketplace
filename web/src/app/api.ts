@@ -19,6 +19,8 @@ export interface Enrolment {
   title: string;
   lessons: number;
   completed: number;
+  /** The code of the certificate, once every lesson is done. */
+  certificate: string | null;
 }
 export interface Study {
   enrolment: Enrolment;

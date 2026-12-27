@@ -20,6 +20,9 @@ import { Enrolment, price, Receipt, Study, why } from './api';
             <h2><a [routerLink]="['/learning', e.id]">{{ e.title }}</a></h2>
             <mat-progress-bar [value]="e.lessons ? (e.completed / e.lessons) * 100 : 0" [attr.aria-label]="e.title + ' progress'" />
             <p class="meta">{{ e.completed }} of {{ e.lessons }} lessons done</p>
+            @if (e.certificate) {
+              <a [routerLink]="['/certificates', e.certificate]">Certificate</a>
+            }
           </li>
         } @empty {
           <li>You are not enrolled in a course yet. <a routerLink="/">Browse courses</a>.</li>
@@ -65,6 +68,12 @@ export class Learning {
       <mat-progress-bar [value]="(s.enrolment.completed / s.enrolment.lessons) * 100" aria-label="Course progress" />
       @if (problem()) {
         <p class="notice bad" role="alert">{{ problem() }}</p>
+      }
+      @if (s.enrolment.certificate) {
+        <p class="notice">
+          You finished the course.
+          <a [routerLink]="['/certificates', s.enrolment.certificate]">View your certificate</a>
+        </p>
       }
       @for (lesson of s.lessons; track lesson.id; let i = $index) {
         <article class="card">

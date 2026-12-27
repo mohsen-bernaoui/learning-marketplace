@@ -71,6 +71,27 @@ class EnrolmentApiTest extends ServiceTest {
     }
 
     @Test
+    void finishingEveryLessonEarnsACertificateAnyoneCanCheck() throws Exception {
+        String id = JsonPath.read(enrol("finn", 10, null).andReturn().getResponse().getContentAsString(), "$.id");
+        mvc.perform(put("/enrolments/{id}/lessons/1", id).with(as("finn")))
+                .andExpect(jsonPath("$.enrolment.certificate").doesNotExist());
+        String finished = mvc.perform(put("/enrolments/{id}/lessons/2", id).with(as("finn")))
+                .andReturn().getResponse().getContentAsString();
+        String code = JsonPath.read(finished, "$.enrolment.certificate");
+        mvc.perform(put("/enrolments/{id}/lessons/1", id).with(as("finn")))
+                .andExpect(jsonPath("$.enrolment.certificate").value(code));
+
+        // No sign-in to check it, and it says who finished what without exposing the account.
+        mvc.perform(get("/certificates/{code}", code))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.student").value("Test finn"))
+                .andExpect(jsonPath("$.course").value("Free"))
+                .andExpect(jsonPath("$.lessons").value(2))
+                .andExpect(jsonPath("$.studentId").doesNotExist());
+        mvc.perform(get("/certificates/{code}", "0".repeat(24))).andExpect(status().isNotFound());
+    }
+
+    @Test
     void lessonsAndProgressBelongToTheStudent() throws Exception {
         String id = JsonPath.read(enrol("dana", 10, null).andReturn().getResponse().getContentAsString(), "$.id");
         mvc.perform(get("/enrolments/{id}", id).with(as("eve"))).andExpect(status().isNotFound());
