@@ -9,20 +9,21 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.mssqlserver.MSSQLServerContainer;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
-/** The real service against a real PostgreSQL; only the token and the other services are stood in for. */
+/** The real service against a real SQL Server; only the token and the other services are stood in for. */
 @SpringBootTest
 @AutoConfigureMockMvc
 abstract class ServiceTest {
 
     @ServiceConnection
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
+    static final MSSQLServerContainer DATABASE =
+            new MSSQLServerContainer("mcr.microsoft.com/mssql/server:2022-latest").acceptLicense();
 
     static {
-        POSTGRES.start();
+        DATABASE.start();
     }
 
     @Autowired

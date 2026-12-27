@@ -1,9 +1,4 @@
 # Local demo: every password and secret here is for your own machine only.
-x-service: &service
-  depends_on:
-    postgres: { condition: service_healthy }
-    keycloak: { condition: service_healthy }
-
 x-env: &env
   ISSUER_URI: http://localhost:8182/realms/learning
   JWK_SET_URI: http://keycloak:8080/realms/learning/protocol/openid-connect/certs
@@ -22,6 +17,36 @@ services:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "learning"]
       interval: 5s
       retries: 30
+
+  mariadb:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: catalog
+      MARIADB_USER: learning
+      MARIADB_PASSWORD: learning
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes: ["catalog-data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: Local-demo-2026
+    volumes: ["payment-data:/var/opt/mssql"]
+    healthcheck:
+      # The image runs no init scripts, so the check creates the database and passes once it exists.
+      test:
+        - CMD-SHELL
+        - >-
+          /opt/mssql-tools18/bin/sqlcmd -C -b -S localhost -U sa -P "$$MSSQL_SA_PASSWORD"
+          -Q "IF DB_ID('payments') IS NULL CREATE DATABASE payments"
+      interval: 5s
+      retries: 60
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.4
@@ -49,21 +74,29 @@ services:
       retries: 60
 
   catalog:
-    <<: *service
+    depends_on:
+      mariadb: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
     build: { context: ., args: { MODULE: catalog-service } }
     environment:
       <<: *env
-      DB_URL: jdbc:postgresql://postgres:5432/catalog
+      DB_URL: jdbc:mariadb://mariadb:3306/catalog
 
   payment:
-    <<: *service
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
     build: { context: ., args: { MODULE: payment-service } }
     environment:
       <<: *env
-      DB_URL: jdbc:postgresql://postgres:5432/payments
+      DB_URL: jdbc:sqlserver://sqlserver:1433;databaseName=payments;encrypt=false
+      DB_USER: sa
+      DB_PASSWORD: Local-demo-2026
 
   enrolment:
-    <<: *service
+    depends_on:
+      postgres: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
     build: { context: ., args: { MODULE: enrolment-service } }
     environment:
       <<: *env
@@ -100,3 +133,5 @@ services:
 
 volumes:
   data:
+  catalog-data:
+  payment-data:

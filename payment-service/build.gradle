@@ -2,10 +2,12 @@ apply plugin: 'org.springframework.boot'
 
 dependencies {
     implementation project(':common')
+    runtimeOnly 'org.flywaydb:flyway-sqlserver'
+    runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
-    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testImplementation 'org.testcontainers:testcontainers-mssqlserver'
 }
 
 bootJar { archiveFileName = 'app.jar' }

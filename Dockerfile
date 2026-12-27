@@ -2,7 +2,8 @@
 FROM eclipse-temurin:17-jdk AS build
 WORKDIR /src
 COPY . .
-RUN ./gradlew bootJar --no-daemon -q
+# The Gradle home is a build cache, so an interrupted download resumes instead of starting over.
+RUN --mount=type=cache,target=/root/.gradle ./gradlew bootJar --no-daemon -q
 
 FROM eclipse-temurin:17-jre-alpine
 ARG MODULE

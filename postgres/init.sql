@@ -1,4 +1,2 @@
--- One database per service: none of them reads another's tables.
-create database catalog;
+-- Enrolments only. The catalog and payments services have their own database servers.
 create database enrolments;
-create database payments;
